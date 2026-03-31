@@ -1,4 +1,5 @@
 from sqlalchemy import Column, Integer, String, DateTime, Boolean, Float, JSON
+from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from app.core.database import Base
 
@@ -17,12 +18,18 @@ class User(Base):
     is_active = Column(Boolean, default=True)
     is_superuser = Column(Boolean, default=False)
     
-    # 账户余额（后续充值功能）
+    # 账户余额
     balance = Column(Float, default=0.0)
     
     # 时间戳
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    # 关联关系
+    questionnaires = relationship("Questionnaire", back_populates="user", lazy="dynamic")
+    orders = relationship("Order", back_populates="user", lazy="dynamic")
+    balance_logs = relationship("BalanceLog", back_populates="user", lazy="dynamic")
     
     def __repr__(self):
         return f"<User {self.username}>"
+

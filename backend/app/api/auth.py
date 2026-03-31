@@ -73,6 +73,19 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
     return user
 
 
+def verify_token(token: str, db: Session) -> User | None:
+    """验证 token 并返回用户，用于 URL 参数传 token 的场景（如导出接口）"""
+    if not token:
+        return None
+    payload = decode_token(token)
+    if payload is None:
+        return None
+    username: str = payload.get("sub")
+    if not username:
+        return None
+    return db.query(User).filter(User.username == username).first()
+
+
 # 注册接口
 @router.post("/register", response_model=TokenResponse)
 def register(user_data: UserRegister, db: Session = Depends(get_db)):

@@ -1,4 +1,5 @@
 from sqlalchemy import Column, Integer, String, Float, DateTime, ForeignKey, Enum, Text
+from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from app.core.database import Base
 import enum
@@ -59,6 +60,9 @@ class Order(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     paid_at = Column(DateTime(timezone=True), nullable=True)  # 支付时间
+
+    # 关联关系
+    user = relationship("User", back_populates="orders")
     
     def __repr__(self):
         return f"<Order {self.order_no} - {self.order_type} - {self.status}>"
@@ -87,6 +91,9 @@ class BalanceLog(Base):
     
     # 时间戳
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # 关联关系
+    user = relationship("User", back_populates="balance_logs")
     
     def __repr__(self):
         return f"<BalanceLog {self.user_id} - {self.change_type} - {self.change_amount}>"

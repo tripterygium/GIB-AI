@@ -253,6 +253,9 @@
         >
           {{ selectedSolution?.is_favorite ? '取消收藏' : '收藏方案' }}
         </el-button>
+        <el-button type="primary" @click="exportSolution(selectedSolution)">
+          <el-icon><Download /></el-icon> 导出 PDF
+        </el-button>
       </template>
     </el-dialog>
   </div>
@@ -262,7 +265,7 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { ArrowLeft, Search, Plus, Star } from '@element-plus/icons-vue'
+import { ArrowLeft, Search, Plus, Star, Download } from '@element-plus/icons-vue'
 import { marked } from 'marked'
 import { questionnaireApi, moduleApi } from '../api'
 
@@ -449,11 +452,13 @@ const deleteQuestionnaire = async (row) => {
       cancelButtonText: '取消',
       type: 'warning'
     })
-    // TODO: 调用删除API
+    await questionnaireApi.delete(row.id)
     ElMessage.success('删除成功')
     fetchQuestionnaires()
-  } catch {
-    // 取消删除
+  } catch (err) {
+    if (err !== 'cancel') {
+      ElMessage.error('删除失败')
+    }
   }
 }
 
@@ -481,6 +486,16 @@ const toggleFavorite = async (solution) => {
   } catch (error) {
     ElMessage.error('操作失败')
   }
+}
+
+// 导出方案为 PDF
+const exportSolution = (solution) => {
+  if (!solution) return
+  const token = localStorage.getItem('token')
+  const url = questionnaireApi.exportSolution(solution.id)
+  // 带 token 打开导出页面，然后用户可以用浏览器打印为 PDF
+  const exportUrl = `${url}?token=${token}`
+  window.open(exportUrl, '_blank')
 }
 
 // 格式化

@@ -107,6 +107,9 @@
             <el-button @click="copySolution(solution)">
               <el-icon><DocumentCopy /></el-icon> 复制
             </el-button>
+            <el-button @click="exportSolutionPdf(solution)">
+              <el-icon><Download /></el-icon> PDF
+            </el-button>
           </div>
         </div>
       </div>
@@ -164,8 +167,11 @@
       </div>
       <template #footer>
         <el-button @click="showDetail = false">关闭</el-button>
-        <el-button type="primary" @click="copySolution(selectedSolution)">
-          复制内容
+        <el-button @click="copySolution(selectedSolution)">
+          <el-icon><DocumentCopy /></el-icon> 复制内容
+        </el-button>
+        <el-button type="primary" @click="exportSolutionPdf(selectedSolution)">
+          <el-icon><Download /></el-icon> 导出 PDF
         </el-button>
       </template>
     </el-dialog>
@@ -177,6 +183,7 @@ import { ref, onMounted, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { marked } from 'marked'
+import { ArrowLeft, ScaleToOriginal, Download, Star, DocumentCopy } from '@element-plus/icons-vue'
 import { questionnaireApi, moduleApi } from '../api'
 
 const route = useRoute()
@@ -267,6 +274,13 @@ const toggleFavorite = async (solution) => {
   } catch (error) {
     ElMessage.error('操作失败')
   }
+}
+
+const exportSolutionPdf = (solution) => {
+  if (!solution) return
+  const token = localStorage.getItem('token')
+  const url = questionnaireApi.exportSolution(solution.id)
+  window.open(`${url}?token=${token}`, '_blank')
 }
 
 const exportAll = () => {

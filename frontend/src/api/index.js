@@ -56,12 +56,14 @@ export const questionnaireApi = {
   create: (data) => api.post('/api/questionnaires', data),
   getList: (params = {}) => api.get('/api/questionnaires', { params }),
   getDetail: (id) => api.get(`/api/questionnaires/${id}`),
+  delete: (id) => api.delete(`/api/questionnaires/${id}`),
   saveAnswers: (id, answers) => api.put(`/api/questionnaires/${id}/answers`, { answers }),
   submit: (id, model = null) => api.post(`/api/questionnaires/${id}/submit`, { model }),
   getSolutions: (id) => api.get(`/api/questionnaires/${id}/solutions`),
   getAllSolutions: (params = {}) => api.get('/api/questionnaires/solutions', { params }),
   getSolutionDetail: (id) => api.get(`/api/questionnaires/solutions/${id}`),
-  toggleFavorite: (id) => api.put(`/api/questionnaires/solutions/${id}/favorite`)
+  toggleFavorite: (id) => api.put(`/api/questionnaires/solutions/${id}/favorite`),
+  exportSolution: (id) => `/api/questionnaires/solutions/${id}/export`
 }
 
 // 支付相关
